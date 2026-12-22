@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#dff4f4" />
+<title>Thầy Rùa – Vườn đọc vui</title>
+<style>
+  :root{
+    --ink:#24445a;--muted:#6e8792;--blue:#4d9eb5;--blue2:#dff2f5;--mint:#dff3e8;
+    --cream:#fffaf0;--yellow:#ffd66e;--coral:#ff927e;--green:#67b98e;--line:#e5ece6;
+    --shadow:0 12px 32px rgba(54,104,115,.11);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(145deg,#e8f7f6 0%,#f9f6e9 52%,#f9e8df 100%);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+  button{font:inherit;cursor:pointer;border:0}
+  .app{max-width:1420px;margin:auto;padding:18px 22px 38px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-icon{width:52px;height:52px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow);font-size:30px;transform:rotate(-5deg)}
+  .brand h1{font-size:clamp(20px,2.4vw,29px);margin:0;letter-spacing:-.5px;color:#28576a}
+  .brand p{margin:3px 0 0;color:var(--muted);font-size:13px;font-weight:650}
+  .top-stats{display:flex;gap:9px;align-items:center}
+  .stat{background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:9px 13px;display:flex;gap:8px;align-items:center;box-shadow:0 5px 16px rgba(54,104,115,.07);font-weight:800;font-size:14px;white-space:nowrap}
+  .stat b{color:#e39a30}
+  .layout{display:grid;grid-template-columns:minmax(290px, .82fr) minmax(0,1.55fr);gap:18px;align-items:stretch}
+  .left-col{display:flex;flex-direction:column;gap:15px;min-width:0}
+  .scene-card{position:relative;overflow:hidden;min-height:300px;border-radius:28px;background:linear-gradient(180deg,#b8e6e8 0%,#e3f4e9 65%,#c8e8d1 100%);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.8)}
+  #turtle3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .scene-label{position:absolute;top:13px;left:15px;z-index:2;background:rgba(255,255,255,.77);padding:8px 12px;border-radius:14px;font-weight:850;font-size:12px;color:#467b7c;backdrop-filter:blur(5px)}
+  .speech{position:absolute;z-index:3;right:14px;top:50px;max-width:54%;padding:11px 13px;background:#fff;border-radius:17px 17px 4px 17px;box-shadow:0 6px 18px rgba(44,90,99,.12);font-size:13px;line-height:1.4;font-weight:750;color:#426272;transition:opacity .2s}
+  .speech:after{content:"";position:absolute;right:15px;bottom:-8px;border-width:9px 0 0 12px;border-style:solid;border-color:transparent transparent transparent #fff}
+  .fallback-turtle{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:110px;filter:drop-shadow(0 10px 8px #609f8b55)}
+  .teacher-caption{position:absolute;bottom:12px;left:14px;background:rgba(255,255,255,.82);padding:7px 11px;border-radius:12px;font-size:12px;font-weight:800;color:#477b75}
+  .lesson-list{background:rgba(255,255,255,.78);border:1px solid #fff;border-radius:25px;padding:15px;box-shadow:var(--shadow)}
+  .section-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 11px}
+  .section-heading h2{font-size:16px;margin:0}
+  .section-heading span{font-size:11px;color:var(--muted);font-weight:800}
+  .lesson-item{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:10px;border-radius:16px;background:transparent;color:var(--ink);transition:.18s;margin:3px 0}
+  .lesson-item:hover{background:#f0f9f7;transform:translateX(2px)}
+  .lesson-item.active{background:#e4f4f1;box-shadow:inset 0 0 0 1.5px #a8d9cd}
+  .lesson-number{width:34px;height:34px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:900;color:#609b94;flex:none}
+  .lesson-item.active .lesson-number{background:#69b69b;color:#fff}
+  .lesson-meta{min-width:0;flex:1}
+  .lesson-meta strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lesson-meta small{display:block;color:#81969b;font-size:11px;margin-top:3px}
+  .lesson-check{font-size:16px;color:#57af86}
+  .progress-wrap{margin:12px 2px 2px}
+  .progress-line{height:8px;background:#edf1e9;border-radius:99px;overflow:hidden;margin-top:7px}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#78c6a0,#65adbd);border-radius:99px;transition:width .35s}
+  .progress-caption{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;font-weight:750}
+  .main-card{background:rgba(255,255,255,.9);border:1px solid #fff;border-radius:28px;box-shadow:var(--shadow);padding:clamp(16px,2.5vw,27px);min-width:0;display:flex;flex-direction:column;min-height:700px}
+  .main-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+  .eyebrow{font-size:11px;font-weight:900;letter-spacing:1px;color:#72a99c;text-transform:uppercase;margin-bottom:6px}
+  .main-top h2{font-size:clamp(23px,3vw,34px);letter-spacing:-.8px;margin:0;color:#2a5362;line-height:1.15}
+  .author{font-size:13px;color:var(--muted);margin:7px 0 0;font-weight:650}
+  .lesson-badge{background:#fff4cf;color:#9b7423;border-radius:14px;padding:9px 12px;font-size:12px;font-weight:900;white-space:nowrap}
+  .tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);padding:17px 0 12px;margin-bottom:15px}
+  .tab{border-radius:12px;padding:9px 15px;background:transparent;color:#79909a;font-size:13px;font-weight:850}
+  .tab.active{background:#e4f3f1;color:#397e78}
+  .panel{display:none;flex:1;min-height:0}.panel.active{display:flex;flex-direction:column}
+  .read-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:13px}
+  .action{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:13px;background:#eaf5f2;color:#3e8177;font-size:12px;font-weight:900;transition:.18s}
+  .action:hover{transform:translateY(-1px);filter:brightness(.98)}
+  .action.primary{background:#65b895;color:#fff;box-shadow:0 5px 12px #65b89533}
+  .action.warm{background:#fff1d3;color:#9b7423}
+  .passage{background:#fffdf7;border:1px solid #f0eadc;border-radius:20px;padding:clamp(15px,2vw,23px);font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,1.45vw,17px);line-height:1.8;color:#485d61;white-space:pre-line;max-height:440px;overflow:auto;scrollbar-color:#b9d9cf transparent;scrollbar-width:thin}
+  .passage h3{font-family:inherit;text-align:center;color:#4b8b82;font-size:19px;margin:0 0 12px;letter-spacing:.6px}
+  .read-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;color:#83989b;font-size:12px;font-weight:700}
+  .quiz-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+  .quiz-count{font-size:12px;font-weight:900;color:#6e9e96}
+  .quiz-progress{height:7px;background:#eef2e9;border-radius:99px;overflow:hidden;flex:1;max-width:180px}
+  .quiz-progress i{display:block;height:100%;background:#74bea0;border-radius:99px;width:0;transition:width .3s}
+  .question-card{background:linear-gradient(135deg,#f1faf7,#f5f8ff);border:1px solid #e4f0eb;border-radius:22px;padding:clamp(16px,2vw,24px);margin-bottom:13px}
+  .question-label{font-size:11px;letter-spacing:.8px;color:#82aaa2;font-weight:900;text-transform:uppercase;margin-bottom:9px}
+  .question-text{font-size:clamp(17px,2vw,21px);font-weight:900;line-height:1.45;color:#365b68}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .option{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:16px;background:#fff;border:1.5px solid #edf0e9;text-align:left;color:#506a71;font-size:13px;line-height:1.45;font-weight:750;min-height:66px;transition:.18s}
+  .option:hover:not(:disabled){border-color:#a7d7c9;background:#f7fffb;transform:translateY(-2px)}
+  .option:disabled{cursor:default}
+  .option .letter{width:25px;height:25px;border-radius:9px;background:#edf5f1;color:#5d9789;display:grid;place-items:center;flex:none;font-weight:950;font-size:12px}
+  .option.correct{background:#e8f7ed;border-color:#7cc69b;color:#347653}
+  .option.correct .letter{background:#63b786;color:#fff}
+  .option.wrong{background:#fff0ec;border-color:#efa391;color:#a55b4e}
+  .option.wrong .letter{background:#e88f7b;color:white}
+  .feedback{display:none;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13px;line-height:1.5;font-weight:750}
+  .feedback.show{display:block}.feedback.good{background:#eaf7ee;color:#377b56}.feedback.bad{background:#fff2ec;color:#a45f50}
+  .quiz-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:17px}
+  .hint-btn{background:transparent;color:#9b8a5b;font-size:12px;font-weight:850;padding:9px}
+  .next-btn{background:#65b895;color:white;padding:12px 20px;border-radius:14px;font-size:13px;font-weight:900;box-shadow:0 6px 14px #65b89533;opacity:.45;pointer-events:none}
+  .next-btn.ready{opacity:1;pointer-events:auto}
+  .result-card{display:none;text-align:center;background:#fff9e9;border:1px solid #f5e7bd;border-radius:23px;padding:24px;margin-top:14px}
+  .result-card.show{display:block}.result-emoji{font-size:52px}.result-card h3{margin:8px 0;color:#8a6e2e}.result-card p{color:#7f8176;font-size:14px;line-height:1.5}
+  .read-done{background:#eaf8ef;border:1px solid #d7efdf;color:#4d9870;border-radius:14px;padding:10px 13px;font-size:12px;font-weight:850}
+  .hint-box{display:none;background:#fff7df;color:#8b7135;border:1px solid #f2e5bd;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px;line-height:1.5}
+  .hint-box.show{display:block}
+  .footer-note{text-align:center;color:#89a0a0;font-size:11px;margin-top:15px}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:3px;animation:fall 2.5s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.1}}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.left-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);align-items:stretch}.scene-card{min-height:260px}.lesson-list{padding:12px}.main-card{min-height:640px}}
+  @media(max-width:620px){.app{padding:12px 11px 26px}.topbar{align-items:flex-start}.brand-icon{width:44px;height:44px;font-size:26px;border-radius:15px}.brand p{font-size:11px}.top-stats{gap:5px}.stat{padding:8px 9px;font-size:12px;border-radius:13px}.left-col{grid-template-columns:1fr}.scene-card{min-height:245px}.lesson-list{padding:12px}.lesson-item{padding:8px}.main-card{padding:16px;border-radius:22px;min-height:640px}.main-top{align-items:center}.lesson-badge{padding:8px;font-size:10px}.tabs{padding-top:13px}.tab{padding:9px 12px;font-size:12px}.options{grid-template-columns:1fr}.option{min-height:55px}.passage{max-height:430px}.read-footer{align-items:flex-start;flex-direction:column}.speech{max-width:58%;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">🐢</div><div><h1>Vườn đọc vui cùng thầy Rùa</h1><p>Đọc thật hay · Nhớ thật lâu · Học thật vui!</p></div></div>
+    <div class="top-stats"><div class="stat">⭐ <b id="starCount">0</b> sao</div><div class="stat">🐚 <b id="shellCount">0</b> vỏ sò</div></div>
+  </header>
+
+  <div class="layout">
+    <aside class="left-col">
+      <section class="scene-card">
+        <div class="scene-label">LỚP HỌC CỦA THẦY RÙA</div>
+        <canvas id="turtle3d" aria-label="Thầy giáo rùa 3D"></canvas>
+        <div class="fallback-turtle" id="fallbackTurtle">🐢</div>
+        <div class="speech" id="speechBubble">Xin chào! Thầy Rùa sẵn sàng cùng con ôn bài rồi đây! 🌱</div>
+        <div class="teacher-caption">Thầy Rùa · Giáo viên chăm chỉ</div>
+      </section>
+      <section class="lesson-list">
+        <div class="section-heading"><h2>📚 Chọn bài ôn tập</h2><span>5 BÀI ĐỌC</span></div>
+        <div id="lessonButtons"></div>
+        <div class="progress-wrap"><div class="progress-caption"><span>Hành trình của con</span><span id="progressText">0/5 bài</span></div><div class="progress-line"><div class="progress-fill" id="progressFill"></div></div></div>
+      </section>
+    </aside>
+
+    <main class="main-card">
+      <div class="main-top">
+        <div><div class="eyebrow" id="lessonEyebrow">BÀI ÔN ĐỌC THÀNH TIẾNG</div><h2 id="lessonTitle">Biển đẹp</h2><p class="author" id="lessonAuthor">Tác giả: Vũ Tú Nam</p></div>
+        <div class="lesson-badge" id="lessonBadge">🌊 Bài 1 / 5</div>
+      </div>
+      <nav class="tabs" aria-label="Chế độ học"><button class="tab active" data-tab="read">📖 Đọc bài</button><button class="tab" data-tab="quiz">🎯 Thử tài</button></nav>
+
+      <section class="panel active" id="readPanel">
+        <div class="read-toolbar"><button class="action primary" id="listenBtn">🔊 Thầy đọc mẫu</button><button class="action" id="stopBtn">⏹ Dừng đọc</button><button class="action warm" id="readDoneBtn">✅ Con đọc xong</button></div>
+        <article class="passage" id="passageText"></article>
+        <div class="read-footer"><span>💡 Mẹo nhỏ: Đọc rõ tiếng, ngắt nghỉ đúng chỗ và thể hiện cảm xúc nhé!</span><span class="read-done" id="readStatus" hidden>🌟 Đã hoàn thành phần đọc</span></div>
+      </section>
+
+      <section class="panel" id="quizPanel">
+        <div class="quiz-header"><span class="quiz-count" id="quizCount">CÂU 1 / 4</span><div class="quiz-progress"><i id="quizProgressFill"></i></div><span class="quiz-count" id="quizScore">⭐ 0 điểm</span></div>
+        <div class="question-card"><div class="question-label">🧠 Cùng suy nghĩ nào!</div><div class="question-text" id="questionText"></div></div>
+        <div class="options" id="answerOptions"></div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="result-card" id="resultCard"><div class="result-emoji" id="resultEmoji">🏆</div><h3 id="resultTitle">Con giỏi quá!</h3><p id="resultMessage"></p><button class="action primary" id="retryBtn">🔁 Chơi lại bài này</button></div>
+        <div class="quiz-controls"><button class="hint-btn" id="hintBtn">💡 Thầy gợi ý</button><button class="next-btn" id="nextBtn">Câu tiếp theo →</button></div>
+      </section>
+      <div class="footer-note">Nội dung ôn tập dựa trên tài liệu “ÔN ĐỌC THÀNH TIẾNG CKI”.</div>
+    </main>
+  </div>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+const lessons = [
+  {
+    title:"Biển đẹp", author:"Vũ Tú Nam", badge:"🌊",
+    passage:`Buổi sớm nắng sáng. Những cánh buồm nâu trên biển, được nắng chiếu vào, hồng rực lên như đàn bướm múa lượn giữa trời xanh. Lại đến một buổi chiều, gió mùa đông bắc vừa dừng. Biển lặng, đỏ đục, đầy như mâm bánh đúc, loáng thoáng những con thuyền như những hạt lạc ai đem rắc lên trên. Rồi ngày mưa rào. Mưa dăng dăng bốn phía. Có quãng nắng xuyên xuống biển, óng ánh đủ màu: xanh lá mạ, tím, phớt hồng, xanh biếc... Có quãng biển thâm sì, nặng trịch. Những cánh buồm ra khỏi cơn mưa, ướt đẫm, thẫm lại, khỏe nhẹ bồi hồi, như ngực áo bác nông dân cày xong ruộng về bị ướt.
+
+Thế đấy, biển luôn luôn thay đổi tùy theo màu sắc mây trời. Trời xanh thẳm, biển cũng thẳm xanh, như dâng cao lên, chắc nịch. Trời rải mây trắng nhạt, biển mơ màng dịu hơi sương. Trời âm u mây mưa, biển xám xịt, nặng nề. Trời ầm ầm, dông gió, biển đục ngầu, giận dữ... Như một con người biết buồn vui, biển lúc tẻ nhạt, lạnh lùng, lúc sôi nổi, hả hê, lúc đăm chiêu, gắt gỏng. Biển nhiều khi rất đẹp, ai cũng thấy như thế. Nhưng có một điều ít ai chú ý là: vẻ đẹp của biển, vẻ đẹp kì diệu muôn màu muôn sắc ấy phần lớn là do mây, trời và ánh sáng tạo nên.`,
+    questions:[
+      {q:"Những chi tiết nào miêu tả vẻ đẹp của biển vào buổi sáng?",a:"Những cánh buồm nâu trên biển, được nắng chiếu vào, hồng rực lên như đàn bướm múa lượn giữa trời xanh.",o:["Những cánh buồm nâu trên biển, được nắng chiếu vào, hồng rực lên như đàn bướm múa lượn giữa trời xanh.","Biển lặng, đỏ đục và đầy như mâm bánh đúc.","Biển xám xịt, nặng nề dưới trời âm u.","Những con thuyền trắng như những đám mây."]},
+      {q:"Tác giả miêu tả biển vào những ngày mưa như thế nào?",a:"Biển thâm sì, nặng trịch.",o:["Biển xanh thẳm, chắc nịch.","Biển thâm sì, nặng trịch.","Biển mơ màng dịu hơi sương.","Biển đỏ rực như ánh mặt trời."]},
+      {q:"Những chi tiết nào cho thấy biển thay đổi theo màu sắc của mây trời?",a:"Trời rải mây trắng nhạt, biển mơ màng dịu hơi sương. Trời âm u mây mưa, biển xám xịt, nặng nề. Trời ầm ầm, dông gió, biển đục ngầu, giận dữ...",o:["Trời luôn xanh nên biển lúc nào cũng xanh.","Trời rải mây trắng nhạt, biển mơ màng dịu hơi sương. Trời âm u mây mưa, biển xám xịt, nặng nề. Trời ầm ầm, dông gió, biển đục ngầu, giận dữ...","Biển chỉ thay đổi khi có thuyền đi qua.","Biển luôn đỏ đục như mâm bánh đúc."]},
+      {q:"Theo tác giả Vũ Tú Nam, vẻ đẹp kì diệu muôn màu muôn sắc của biển phần lớn do những gì tạo nên?",a:"Mây, trời và ánh sáng.",o:["Mây, trời và ánh sáng.","Thuyền bè và những cánh buồm.","Cát, sóng và cá biển.","Mưa rào và gió mùa đông bắc."]}
+    ]
+  },
+  {
+    title:"Hương làng", author:"Theo Băng Sơn", badge:"🌼",
+    passage:`Làng tôi là một làng nghèo nên chẳng có nhà nào thừa đất để trồng hoa mà ngắm. Tuy vậy, đi trong làng, tôi luôn thấy những làn hương quen thuộc của đất quê. Đó là những mùi thơm mộc mạc chân chất. Chiều chiều hoa thiên lí cứ thoảng nhẹ đâu đây, lọc qua không khí rồi bay nhẹ đến, rồi thoáng cái lại bay đi. Tháng ba, tháng tư hoa cau thơm lạ lùng. Tháng tám, tháng chín hoa ngâu cứ nồng nàn những viên trứng cua tí tẹo, ẩn sau tầng lá xanh rậm rạp. Tưởng như có thể sờ được, nắm được những làn hương ấy.
+
+Ngày mùa, mùi thơm từ đồng thơm vào, thơm trên đường làng, thơm ngoài sân đình, sân hợp tác, thơm trên các ngõ, đó là hương cốm, hương lúa, hương rơm rạ, cứ muốn căng lồng ngực ra mà hít thở đến no nê, giống như hương thơm từ nồi cơm gạo mới, mẹ bắc ra và gọi cả nhà ngồi vào quanh mâm. Mùa xuân, ngắt một cái lá chanh, lá bưởi, một lá xương sông, một chiếc lá lốt, một nhánh hương nhu, nhánh bạc hà... hai tay mình như cũng biến thành lá, đượm mùi thơm mãi không thôi. Nước hoa ư? Nước hoa chỉ là một thứ hăng hắc giả tạo, làm sao bằng được mùi rơm rạ trong nắng, mùi hoa bưởi trong sương, mùi hoa ngâu trong chiều, mùi hoa sen trong gió ...`,
+    questions:[
+      {q:"Tại sao tác giả cho rằng những mùi thơm đó là những mùi thơm “mộc mạc chân chất”?",a:"Vì những mùi thơm đó là những làn hương quen thuộc của đất quê.",o:["Vì đó là những loại nước hoa đắt tiền.","Vì những mùi thơm đó là những làn hương quen thuộc của đất quê.","Vì làng có thật nhiều vườn hoa rực rỡ.","Vì những mùi hương ấy chỉ có vào mùa đông."]},
+      {q:"Tìm những từ ngữ miêu tả hương thơm của các loài hoa.",a:"Hoa thiên lí thoảng nhẹ, hoa cau thơm lạ lùng, hoa ngâu nồng nàn.",o:["Hoa thiên lí nồng nàn, hoa cau thoảng nhẹ, hoa ngâu dịu hơi sương.","Hoa thiên lí thoảng nhẹ, hoa cau thơm lạ lùng, hoa ngâu nồng nàn.","Hoa thiên lí hăng hắc, hoa cau thơm ngát, hoa ngâu thơm dịu.","Hoa thiên lí rực rỡ, hoa cau đỏ thắm, hoa ngâu xanh biếc."]},
+      {q:"Tác giả cho rằng mùi hương thơm của làng mình có là do đâu?",a:"Nhờ hương thơm của cây lá trong làng.",o:["Nhờ những cửa hàng bán nước hoa.","Nhờ hương thơm của cây lá trong làng.","Nhờ những vườn hoa rộng lớn.","Nhờ mùi thơm của biển và gió."]},
+      {q:"Những hương thơm nào giống như hương thơm từ nồi cơm gạo mới?",a:"Hương cốm, hương lúa, hương rơm rạ.",o:["Hương hoa cau, hoa ngâu, hoa sen.","Hương lá chanh, lá bưởi, bạc hà.","Hương cốm, hương lúa, hương rơm rạ.","Hương hoa bưởi, hoa thiên lí, hoa ngâu."]}
+    ]
+  },
+  {
+    title:"Triền đê tuổi thơ", author:"Theo Nguyễn Hoàng Đại", badge:"🌿",
+    passage:`Tuổi thơ tôi với con đê sông Hồng gắn liền như hình với bóng, tựa hai người bạn thân thiết suốt ngày quấn quýt bên nhau. Từ lúc chập chững biết đi, mẹ đã dắt tôi men theo bờ cỏ chân đê. Con đê thân thuộc đã nâng bước, dìu dắt và tôi luyện cho những bước chân của tôi ngày một chắc chắn để tự tin lớn lên, tự tin bước vào đời. Chẳng riêng gì tôi, mà hầu hết những đứa nhỏ sinh ra ở trong làng đều coi con đê là bạn. Chúng cũng nô đùa, chơi trò đuổi bắt, chơi ô ăn quan trên đê mỗi khi bố mẹ vắng nhà ra đồng, ra bãi làm việc.
+
+Năm tháng qua đi, những lối mòn chạy xéo ngoằn ngoèo từ chân lên tới mặt đê đã in dấu biết bao bàn chân của các thế hệ sớm hôm đi về. Đời người ai cũng có nhiều đổi thay qua thời gian, song con đê vẫn gần như nguyên vẹn, vẫn sừng sững chở che bao bọc lấy dân làng tôi cũng như cả một vùng rộng lớn. Những trận lũ lớn đỏ ngầu phù sa hung dữ, con đê lại gồng mình lên để không chỉ bảo vệ cho tính mạng con người, gia súc mà còn bảo vệ cả mùa màng… Xa quê cả bao năm trời, mùa lũ này tôi mới trở lại quê hương, trở lại làng quê đã sinh ra và nuôi tôi lớn khôn. Con đê vẫn đấy, màu xanh của cỏ mượt mà vẫn đấy.`,
+    questions:[
+      {q:"Hình ảnh nào ở làng quê gắn bó thân thiết với tác giả “như hình với bóng”?",a:"Con đê.",o:["Dòng sông Hồng.","Sân đình làng.","Con đê.","Cánh đồng lúa."]},
+      {q:"Tại sao các bạn nhỏ coi con đê là bạn?",a:"Vì trên con đê này, các bạn nhỏ đã nô đùa, đuổi bắt, chơi ô ăn quan, chăn trâu…",o:["Vì con đê có nhiều cửa hàng và đồ chơi.","Vì trên con đê này, các bạn nhỏ đã nô đùa, đuổi bắt, chơi ô ăn quan, chăn trâu…","Vì con đê luôn có hoa nở quanh năm.","Vì con đê đưa các bạn đến trường mỗi ngày."]},
+      {q:"Con đê có tác dụng gì vào mùa lũ?",a:"Bảo vệ cho tính mạng con người, mùa màng.",o:["Giúp nước lũ chảy nhanh hơn.","Làm nơi trồng thật nhiều hoa.","Bảo vệ cho tính mạng con người, mùa màng.","Giúp thuyền bè đi lại dễ dàng."]},
+      {q:"Hình ảnh con đê được tác giả tả như thế nào?",a:"Chở che bao bọc lấy dân làng.",o:["Mềm mại như một dải lụa.","Chở che bao bọc lấy dân làng.","Ồn ào như dòng thác.","Lấp lánh như mặt biển buổi sớm."]}
+    ]
+  },
+  {
+    title:"Đôi tai của tâm hồn", author:"Hoàng Phương", badge:"🎵",
+    passage:`Một cô bé vừa gầy vừa thấp bị thầy giáo loại ra khỏi dàn đồng ca. Cũng chỉ tại cô bé ấy lúc nào cũng chỉ mặc mỗi một bộ quần áo vừa bẩn, vừa cũ lại rộng nữa. Cô bé buồn tủi ngồi khóc một mình trong công viên. Cô bé nghĩ: Tại sao mình lại không được hát? Chẳng lẽ mình hát tồi đến thế sao? Cô bé nghĩ mãi rồi cô cất giọng hát khe khẽ. Cô bé cứ hát hết bài này đến bài khác cho đến khi mệt lả mới thôi. “Cháu hát hay quá!”. Một giọng nói vang lên: “Cảm ơn cháu, cháu gái bé nhỏ, cháu đã cho ta cả một buổi chiều thật vui vẻ”.
+
+Cứ như vậy nhiều năm trôi qua, cô bé giờ đây đã trở thành một ca sĩ nổi tiếng. Cô gái vẫn không quên cụ già ngồi tựa lưng vào thành ghế đá trong công viên nghe cô hát. Một buổi chiều mùa đông, cô đến công viên tìm cụ nhưng ở đó chỉ còn lại chiếc ghế đá trống không. “Cụ già ấy đã qua đời rồi. Cụ ấy điếc đã hơn 20 năm nay” - một người trong công viên nói với cô. Cô gái sững người. Một cụ già ngày ngày vẫn chăm chú lắng nghe và khen cô hát lại là một người không có khả năng nghe?`,
+    questions:[
+      {q:"Vì sao cô bé buồn tủi khóc một mình trong công viên?",a:"Vì cô bị thầy giáo loại ra khỏi dàn đồng ca.",o:["Vì cô bị lạc mất đường về nhà.","Vì cô bị thầy giáo loại ra khỏi dàn đồng ca.","Vì cô không thích hát cùng mọi người.","Vì cô không tìm thấy cụ già."]},
+      {q:"Khi nghe cô bé hát, cụ già đã nói gì với cô bé?",a:"Cháu hát hay quá! Cháu đã cho ta cả một buổi chiều thật vui vẻ.",o:["Cháu hãy tham gia dàn đồng ca nhé!", "Cháu hát hay quá! Cháu đã cho ta cả một buổi chiều thật vui vẻ.","Cháu cần luyện hát thêm mỗi ngày.","Cháu hãy đến nhà hát biểu diễn nhé!"]},
+      {q:"Sau nhiều năm, cô bé đã có những thành công gì?",a:"Cô bé đã trở thành một ca sĩ nổi tiếng.",o:["Cô bé trở thành cô giáo.","Cô bé trở thành nhạc sĩ.","Cô bé đã trở thành một ca sĩ nổi tiếng.","Cô bé mở một lớp dạy hát."]},
+      {q:"Tình tiết bất ngờ gây xúc động nhất trong câu chuyện là gì?",a:"Một cụ già ngày ngày vẫn chăm chú lắng nghe và khen cô hát lại là một người không có khả năng nghe.",o:["Cô bé không còn muốn hát nữa.","Thầy giáo mời cô bé trở lại dàn đồng ca.","Một cụ già ngày ngày vẫn chăm chú lắng nghe và khen cô hát lại là một người không có khả năng nghe.","Cô bé gặp lại các bạn trong dàn đồng ca."]}
+    ]
+  },
+  {
+    title:"Về miền Đất Đỏ", author:"Anh Đức", badge:"🌺",
+    passage:`Chúng tôi đang tiến về miền Đất Đỏ. Hôm ở rừng học sa bàn đánh vào Đất Đỏ, anh Ba Đẩu nói, về Đất Đỏ là về quê hương chị Võ Thị Sáu. Chúng ta phải đánh thắng, phải đưa cho được đồng bào ở đó ra khỏi vòng kìm kẹp của giặc. Miền Đất Đỏ xích lại gần mãi. Đường đi chuyển dần từ màu cát ngả sang màu nâu nhạt, và đến ngày thứ tư thì đỏ hẳn lên. Đất Đỏ không còn xa chúng tôi nữa. Tên đất nghe sao như nỗi đắng cay lắng đọng, như mồ hôi, như màu cờ hòa chan với máu. Miền đất rất giàu mà đời người thì lại rất nghèo.
+
+Xưa nay, máu không khi nào ngơi tưới đẫm gốc cao su. Tôi biết đó là một miền đất anh hùng như mọi miền đất khác của Tổ quốc. Tại đó có một người con gái chết rồi mà bất tử. Người con gái hãy còn sống mãi trong bài hát ngợi ca như một kỉ niệm rưng rưng: “Mùa hoa lê-ki-ma nở, quê ta miền Đất Đỏ …”. Hôm nay, lời ca đó đang mấp máy trên môi chúng tôi khi cầm súng tiến về nơi đã sinh ra người nữ anh hùng thời kháng Pháp. Chúng tôi đã thật sự đặt chân lên vùng Đất Đỏ. Đế dép cao su của anh em quện dính thứ đất đỏ như chu sa.`,
+    questions:[
+      {q:"Trong bài văn, miền Đất Đỏ là quê hương của ai?",a:"Quê hương chị Võ Thị Sáu.",o:["Quê hương anh Ba Đẩu.","Quê hương chị Võ Thị Sáu.","Quê hương tác giả Anh Đức.","Quê hương người lính trẻ."]},
+      {q:"Câu văn nào nói lên quyết tâm của các chiến sĩ tiến về giải phóng Đất Đỏ?",a:"Chúng ta phải đánh thắng, phải đưa cho được đồng bào ở đó ra khỏi vòng kìm kẹp của giặc.",o:["Miền Đất Đỏ xích lại gần mãi.","Tên đất nghe sao như nỗi đắng cay lắng đọng.","Chúng ta phải đánh thắng, phải đưa cho được đồng bào ở đó ra khỏi vòng kìm kẹp của giặc.","Đế dép cao su của anh em quện dính thứ đất đỏ như chu sa."]},
+      {q:"Người con gái chết rồi mà bất tử được nói đến trong bài là ai?",a:"Chị Võ Thị Sáu.",o:["Chị Võ Thị Sáu.","Một cô gái trong bài hát.","Mẹ của anh Ba Đẩu.","Một nữ ca sĩ nổi tiếng."]},
+      {q:"Đất Đỏ là một miền đất anh hùng. Chi tiết cho ta biết điều đó là gì?",a:"Xưa nay, máu không khi nào ngơi tưới đẫm gốc cao su; tại đó có một người con gái chết rồi mà bất tử.",o:["Đường đi chuyển từ màu cát sang màu nâu nhạt.","Miền đất rất giàu mà đời người thì lại rất nghèo.","Xưa nay, máu không khi nào ngơi tưới đẫm gốc cao su; tại đó có một người con gái chết rồi mà bất tử.","Đế dép cao su dính đất đỏ như chu sa."]}
+    ]
+  }
+];
+
+let activeLesson=0, tabMode='read', questionIndex=0, answered=false, quizScore=0, starCount=0, shellCount=0;
+const readCompleted=new Set(), quizCompleted=new Set();
+const $=id=>document.getElementById(id);
+const escapeHTML=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(text){$('speechBubble').textContent=text;}
+function updateStats(){$('starCount').textContent=starCount;$('shellCount').textContent=shellCount;$('progressText').textContent=`${new Set([...readCompleted,...quizCompleted]).size}/5 bài`;$('progressFill').style.width=(new Set([...readCompleted,...quizCompleted]).size/5*100)+'%';}
+function renderLessonList(){
+  $('lessonButtons').innerHTML=lessons.map((l,i)=>`<button class="lesson-item ${i===activeLesson?'active':''}" data-lesson="${i}"><span class="lesson-number">${l.badge}</span><span class="lesson-meta"><strong>${i+1}. ${l.title}</strong><small>${readCompleted.has(i)?'Đã đọc':'Đọc & trả lời 4 câu hỏi'}</small></span><span class="lesson-check">${readCompleted.has(i)&&quizCompleted.has(i)?'🏅':readCompleted.has(i)?'✓':''}</span></button>`).join('');
+  document.querySelectorAll('[data-lesson]').forEach(btn=>btn.addEventListener('click',()=>selectLesson(Number(btn.dataset.lesson))));
+}
+function selectLesson(i){activeLesson=i;questionIndex=0;answered=false;quizScore=0;stopSpeech();$('lessonTitle').textContent=lessons[i].title;$('lessonAuthor').textContent='Tác giả: '+lessons[i].author;$('lessonBadge').textContent=`${lessons[i].badge} Bài ${i+1} / 5`;$('passageText').innerHTML=`<h3>${escapeHTML(lessons[i].title.toLocaleUpperCase('vi-VN'))}</h3>${escapeHTML(lessons[i].passage)}`;$('readStatus').hidden=!readCompleted.has(i);renderLessonList();updateStats();setTab('read');renderQuiz();say(['Cùng khám phá vẻ đẹp của biển nhé! 🌊','Con thử tưởng tượng hương thơm làng quê nhé! 🌼','Thầy Rùa kể con nghe về triền đê tuổi thơ! 🌿','Hãy lắng nghe câu chuyện thật ấm áp này nhé! 💚','Cùng tìm hiểu miền Đất Đỏ anh hùng nhé! 🌺'][i]);}
+function setTab(mode){tabMode=mode;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===mode));$('readPanel').classList.toggle('active',mode==='read');$('quizPanel').classList.toggle('active',mode==='quiz');if(mode==='quiz'){renderQuiz();say('Con chọn đáp án đúng nhé. Thầy tin con làm được! ⭐');}else{say('Đọc thong thả, rõ ràng và thật tự tin nhé!');}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function renderQuiz(){
+  const lesson=lessons[activeLesson], total=lesson.questions.length;
+  $('resultCard').classList.remove('show');$('feedbackBox').className='feedback';$('feedbackBox').textContent='';$('hintBox').classList.remove('show');$('hintBox').textContent='';$('hintBtn').style.display='';$('nextBtn').style.display='';
+  $('quizCount').textContent=`CÂU ${Math.min(questionIndex+1,total)} / ${total}`;$('quizProgressFill').style.width=(questionIndex/total*100)+'%';$('quizScore').textContent=`⭐ ${quizScore} điểm`;
+  if(questionIndex>=total){showResult();return;}
+  const q=lesson.questions[questionIndex];$('questionText').textContent=q.q;
+  $('answerOptions').innerHTML=q.o.map((opt,i)=>`<button class="option" data-option="${i}"><span class="letter">${String.fromCharCode(65+i)}</span><span>${escapeHTML(opt)}</span></button>`).join('');
+  document.querySelectorAll('[data-option]').forEach((btn,i)=>btn.addEventListener('click',()=>chooseAnswer(i)));
+  $('nextBtn').textContent=questionIndex===total-1?'Xem kết quả 🏆':'Câu tiếp theo →';$('nextBtn').classList.remove('ready');answered=false;
+}
+function chooseAnswer(index){if(answered)return;answered=true;const q=lessons[activeLesson].questions[questionIndex];const chosen=q.o[index];const correct=chosen===q.a;document.querySelectorAll('[data-option]').forEach((btn,i)=>{btn.disabled=true;if(q.o[i]===q.a)btn.classList.add('correct');if(i===index&&!correct)btn.classList.add('wrong');});
+  const box=$('feedbackBox');box.className='feedback show '+(correct?'good':'bad');box.innerHTML=correct?'🎉 Chính xác! Con nhận được 10 điểm. Thầy Rùa tự hào về con!':'🌱 Chưa đúng rồi, không sao cả! Đáp án đúng là: <b>'+escapeHTML(q.a)+'</b>';
+  if(correct){quizScore+=10;starCount++;shellCount++;say(['Tuyệt vời! Con trả lời chính xác! ⭐','Giỏi lắm! Thêm một ngôi sao cho con! 🌟','Chính xác rồi! Thầy Rùa vỗ tay nào! 👏'][Math.floor(Math.random()*3)]);}else{say('Không sao, mình học từ đáp án đúng nhé. Cố lên nào! 💚');}
+  $('quizScore').textContent=`⭐ ${quizScore} điểm`;$('nextBtn').classList.add('ready');updateStats();
+}
+$('nextBtn').addEventListener('click',()=>{if(!answered)return;questionIndex++;renderQuiz();});
+$('hintBtn').addEventListener('click',()=>{if(questionIndex>=lessons[activeLesson].questions.length)return;const q=lessons[activeLesson].questions[questionIndex];$('hintBox').textContent='💡 Gợi ý của thầy: '+q.a;$('hintBox').classList.add('show');say('Thầy bật mí một chút nhé!');});
+function showResult(){
+  $('questionText').textContent='Con đã hoàn thành 4 câu hỏi!';$('answerOptions').innerHTML='';$('feedbackBox').className='feedback';$('quizProgressFill').style.width='100%';$('quizCount').textContent='HOÀN THÀNH';$('hintBtn').style.display='none';$('nextBtn').style.display='none';$('resultCard').classList.add('show');
+  const correct=quizScore/10;$('resultEmoji').textContent=correct===4?'🏆':correct>=2?'🥇':'🌈';$('resultTitle').textContent=correct===4?'Siêu sao đọc hiểu!':correct>=2?'Con làm tốt lắm!':'Cố gắng tuyệt vời!';$('resultMessage').textContent=`Con đạt ${quizScore}/40 điểm và trả lời đúng ${correct}/4 câu. ${correct===4?'Thầy Rùa tặng con một tràng pháo tay thật lớn!':'Đọc lại bài và thử sức thêm lần nữa nhé!'}`;
+  if(!quizCompleted.has(activeLesson)){quizCompleted.add(activeLesson);starCount+=1;shellCount+=2;updateStats();renderLessonList();}
+  say(correct===4?'Hoan hô! Con đã trở thành nhà vô địch đọc hiểu! 🏆':'Thầy tin lần sau con sẽ còn làm tốt hơn nữa!');celebrate();
+}
+$('retryBtn').addEventListener('click',()=>{questionIndex=0;quizScore=0;renderQuiz();});
+$('readDoneBtn').addEventListener('click',()=>{if(!readCompleted.has(activeLesson)){readCompleted.add(activeLesson);starCount++;shellCount++;} $('readStatus').hidden=false;renderLessonList();updateStats();say('Con đọc xong rồi! Thầy tặng con một ngôi sao chăm chỉ! ⭐');});
+function stopSpeech(){if('speechSynthesis'in window)window.speechSynthesis.cancel();}
+$('listenBtn').addEventListener('click',()=>{if(!('speechSynthesis'in window)){say('Trình duyệt này chưa hỗ trợ đọc thành tiếng. Con có thể nhờ ba mẹ đọc cùng nhé!');return;}stopSpeech();const text=lessons[activeLesson].title+'. '+lessons[activeLesson].passage;const utter=new SpeechSynthesisUtterance(text);utter.lang='vi-VN';utter.rate=.88;utter.pitch=1.05;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));if(voice)utter.voice=voice;utter.onstart=()=>say('Thầy Rùa đang đọc mẫu. Con lắng nghe nhé! 🔊');utter.onend=()=>say('Thầy đọc xong rồi. Đến lượt con trổ tài!');speechSynthesis.speak(utter);});
+$('stopBtn').addEventListener('click',()=>{stopSpeech();say('Thầy đã dừng đọc. Con muốn đọc lại từ đầu nhé!');});
+function celebrate(){const root=$('confetti');root.innerHTML='';for(let i=0;i<44;i++){const el=document.createElement('i');el.style.left=Math.random()*100+'%';el.style.background=['#ffcf5c','#74c49a','#77b9d0','#f58f7c','#b69be0'][i%5];el.style.animationDelay=Math.random()*.6+'s';el.style.transform=`rotate(${Math.random()*180}deg)`;root.appendChild(el);}setTimeout(()=>root.innerHTML='',3300);}
+renderLessonList();selectLesson(0);
+</script>
+
+<script type="module">
+try{
+  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const canvas=document.getElementById('turtle3d');
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xbce7e8);scene.fog=new THREE.Fog(0xbce7e8,10,22);
+  const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,2.75,8.8);camera.lookAt(0,1.25,0);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x80a99a,2.1));
+  const sun=new THREE.DirectionalLight(0xfff2d8,2.5);sun.position.set(-3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+  const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+  const green=mat(0x87c99d),greenDark=mat(0x4b9877),belly=mat(0xc5df9e),shell=mat(0x956447),shellLight=mat(0xc38a58),cream=mat(0xfff5d9),black=mat(0x304650),white=mat(0xffffff),pink=mat(0xe98e8d),wood=mat(0xc9925a),woodDark=mat(0x97663f),chalk=mat(0xf5f6df),blue=mat(0x76b7c5),red=mat(0xe98778);
+  function sphere(parent,material,pos,scale,segments=28){const m=new THREE.Mesh(new THREE.SphereGeometry(1,segments,segments),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+  function box(parent,material,pos,scale,rot=[0,0,0]){const m=new THREE.Mesh(new THREE.BoxGeometry(...scale),material);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+  // Soft classroom floor and backdrop
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),mat(0xc9e8d1));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(14,7),mat(0xd9f0e9));back.position.set(0,2.3,-3.1);scene.add(back);
+  // Rounded chalkboard
+  const board=box(scene,mat(0x477d70),[-2.05,2.03,-2.82],[2.75,1.75,.12]);
+  const boardInner=box(scene,mat(0x35685f),[-2.05,2.03,-2.73],[2.52,1.5,.035]);
+  // chalk doodles on the board
+  const chalkGroup=new THREE.Group();chalkGroup.position.set(-2.05,2.03,-2.69);scene.add(chalkGroup);
+  const chalkLine=(points,color=0xf8f4d8)=>{const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,.0+Math.max(16,points.length*5),.018,5,false),mat(color));chalkGroup.add(mesh);};
+  chalkLine([[-.92,.38,0],[-.65,.52,0],[-.35,.39,0]],0xf9e7a7);chalkLine([[-.83,-.2,0],[-.4,-.05,0],[.03,-.18,0],[.42,-.02,0]],0xcbe8d7);chalkLine([[.68,.35,0],[.83,.48,0],[.98,.35,0]],0xf3b3a0);
+  // Floating puffy clouds
+  const cloudMat=mat(0xf8fffc);function cloud(x,y,z,s=1){const g=new THREE.Group();sphere(g,cloudMat,[0,0,0],[.43,.22,.18]);sphere(g,cloudMat,[-.3,-.04,0],[.27,.19,.17]);sphere(g,cloudMat,[.28,-.01,0],[.3,.2,.18]);g.position.set(x,y,z);g.scale.setScalar(s);scene.add(g);return g;}const clouds=[cloud(-3.5,3.55,-1.8,1),cloud(2.9,3.25,-2.2,.8)];
+  // Teacher turtle group
+  const turtle=new THREE.Group();turtle.position.set(.72,.05,.2);scene.add(turtle);
+  // Body and shell
+  sphere(turtle,green,[0,.82,0],[.72,.67,.57]);
+  sphere(turtle,belly,[0,.77,.48],[.48,.49,.18]);
+  sphere(turtle,shell,[0,1.03,-.23],[.83,.65,.68]);
+  sphere(turtle,shellLight,[0,1.04,-.26],[.70,.53,.59]);
+  // Shell plates on visible curved surface
+  const platePositions=[[-.36,1.32,.14],[0,1.43,.18],[.36,1.32,.14],[-.48,.95,.19],[0,1.02,.39],[.48,.95,.19],[0,.76,.2]];
+  platePositions.forEach((p,i)=>sphere(turtle,i%2?shell:shellLight,p,[.22,.16,.07],20));
+  // legs
+  const legs=[];[[-.48,.42,.28],[.48,.42,.28],[-.51,.43,-.42],[.51,.43,-.42]].forEach((p,i)=>{const leg=sphere(turtle,green,p,[.25,.29,.27]);legs.push(leg);sphere(turtle,greenDark,[p[0],.27,p[2]+.04],[.2,.07,.2]);});
+  // neck and head
+  sphere(turtle,green,[0,1.42,.42],[.3,.4,.31]);
+  const head=new THREE.Group();head.position.set(0,1.82,.55);turtle.add(head);
+  sphere(head,green,[0,0,0],[.62,.52,.53],36);
+  // muzzle and cheeks
+  sphere(head,green,[0,-.18,.42],[.37,.22,.25]);
+  sphere(head,pink,[-.42,-.16,.35],[.12,.08,.055]);sphere(head,pink,[.42,-.16,.35],[.12,.08,.055]);
+  // eyes
+  for(const x of [-.25,.25]){sphere(head,white,[x,.12,.47],[.17,.2,.09]);sphere(head,black,[x+.025,.1,.55],[.075,.105,.045]);sphere(head,white,[x+.045,.15,.59],[.026,.032,.018]);}
+  // tiny round glasses
+  const gold=mat(0xf3c75e,.35);for(const x of [-.25,.25]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.205,.022,8,32),gold);ring.position.set(x,.12,.535);head.add(ring);}const bridge=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.17,10),gold);bridge.rotation.z=Math.PI/2;bridge.position.set(0,.12,.55);head.add(bridge);
+  // Smile
+  const smileCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.16,-.27,.615),new THREE.Vector3(0,-.4,.66),new THREE.Vector3(.16,-.27,.615));const smile=new THREE.Mesh(new THREE.TubeGeometry(smileCurve,20,.018,8,false),black);head.add(smile);
+  // Teacher cap
+  const capTop=sphere(head,blue,[0,.49,-.01],[.42,.15,.4]);box(head,blue,[0,.4,.28],[.8,.055,.42]);sphere(head,red,[0,.63,.02],[.08,.08,.08]);
+  // bow tie
+  const bow=new THREE.Group();bow.position.set(0,1.3,.75);turtle.add(bow);sphere(bow,red,[-.13,0,0],[.15,.1,.08]);sphere(bow,red,[.13,0,0],[.15,.1,.08]);sphere(bow,cream,[0,0,.04],[.07,.08,.05]);
+  // Teacher's pointer and book on a small desk
+  const desk=new THREE.Group();desk.position.set(1.75,.0,.35);scene.add(desk);
+  box(desk,wood,[0,.72,0],[1.55,.14,.95]);box(desk,woodDark,[-.58,.35,0],[.11,.72,.12]);box(desk,woodDark,[.58,.35,0],[.11,.72,.12]);
+  const book=box(desk,mat(0xffe6a7),[-.05,.84,.05],[.75,.09,.58],[0,.12,0]);box(desk,mat(0x6eb7b0),[-.05,.9,.05],[.72,.035,.56],[0,.12,0]);
+  // A pencil pot
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.15,.19,.3,24),mat(0xf2a18d));pot.position.set(.53,.96,-.19);pot.castShadow=true;desk.add(pot);
+  for(let i=0;i<3;i++){const pencil=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.47,8),mat([0xe7c65f,0x7eadd4,0xec8b78][i]));pencil.position.set(.48+i*.07,1.25,-.19);pencil.rotation.z=(i-1)*.17;desk.add(pencil);}
+  // Decorative flowers and stepping stones
+  for(let i=0;i<5;i++){const x=-3.6+i*1.1;const stem=box(scene,mat(0x70ae7d),[x,.25,-.45],[.035,.48,.035]);sphere(scene,mat(i%2?0xf8c96a:0xf6a3a0),[x,.51,-.45],[.12,.12,.12]);}
+  // Resize and animation
+  function resize(){const w=canvas.clientWidth||320,h=canvas.clientHeight||250;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  const clock=new THREE.Clock();
+  function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();turtle.position.y=.05+Math.sin(t*2.1)*.045;turtle.rotation.y=Math.sin(t*.55)*.07;head.rotation.z=Math.sin(t*1.35)*.035;head.rotation.x=Math.sin(t*.9)*.025;legs[0].rotation.z=Math.sin(t*2)*.045;legs[1].rotation.z=-Math.sin(t*2)*.045;clouds[0].position.x=-3.5+Math.sin(t*.25)*.18;clouds[1].position.x=2.9+Math.cos(t*.22)*.16;renderer.render(scene,camera);}
+  animate();
+}catch(err){document.getElementById('fallbackTurtle').style.display='flex';document.getElementById('turtle3d').style.display='none';document.getElementById('speechBubble').textContent='Thầy Rùa chào con! (Bật Internet để tải cảnh 3D Three.js nhé.)';}
+</script>
+</body>
+</html>
